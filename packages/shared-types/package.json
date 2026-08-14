@@ -1,0 +1,6 @@
+{
+  "name": "@rankforge/shared-types",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Placeholder for TypeScript types generated from the RankForge OpenAPI contract."
+}
