@@ -4,7 +4,7 @@ RankForge is an AI-native applicant-tracking and candidate-intelligence platform
 
 ## Project status
 
-The project is in Phase 1: planning and architecture. No application code is included yet.
+The project is in Phase 2: monorepo and infrastructure setup. It includes a FastAPI health service, a Next.js placeholder app, Docker Compose, and CI; product features begin in later phases.
 
 ## Documentation
 

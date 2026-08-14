@@ -5,8 +5,8 @@ This is the living delivery checklist. Phase names after Phase 2 are planning pl
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Project planning and architecture | Complete |
-| 2 | Monorepo setup, Docker, and CI | Next |
-| 3 | Authentication, identity, and RBAC | Planned |
+| 2 | Monorepo setup, Docker, and CI | Complete |
+| 3 | Authentication, identity, and RBAC | Next |
 | 4 | PostgreSQL schema and migrations | Planned |
 | 5 | Resume and job-description ingestion/parsing | Planned |
 | 6 | ATS scoring and keyword-gap analysis | Planned |
