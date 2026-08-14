@@ -118,6 +118,34 @@ The Compose configuration parses successfully; Python source compilation succeed
 
 ---
 
+## Phase 3 — Authentication and RBAC
+
+### What is the difference between authentication and authorization in RankForge?
+
+Authentication verifies identity through registration or login. Authorization determines what that identity may do through reusable FastAPI dependencies that load the current user and enforce roles before a route handler runs.
+
+### Why use a short-lived access token and a refresh token?
+
+The 15-minute access token limits the impact of a leaked bearer token and remains cheap to verify. The longer-lived refresh token is stored in an httpOnly cookie and tracked in Redis, allowing logout or incident response to revoke it before expiry.
+
+### How is cross-organization access prevented?
+
+Organization identity is derived from the signed token and loaded current user, never trusted from a request field. `require_org_match` denies a non-admin user whose organization differs from the protected resource's organization; repositories will apply the same scope to queries.
+
+### Why can’t an admin register through the public endpoint?
+
+Admin is the highest-privilege role. Public registration explicitly rejects it, so elevation is a deliberate operational action rather than an accidental or hostile request.
+
+### How are passwords and login attempts protected?
+
+Passwords are hashed with Argon2 through `pwdlib`; only a one-way hash is stored. Login errors are generic to avoid user enumeration. Redis applies a TTL-based per-IP-and-email login limit and returns HTTP 429 once the configured threshold is exceeded.
+
+### What is the RBAC implementation pattern?
+
+`get_current_user` validates the bearer token and loads an active user. `require_role(Role.RECRUITER, Role.ADMIN)` is a dependency factory that declaratively protects routes and returns HTTP 403 for authenticated users lacking permission.
+
+---
+
 ## Questions to prepare after future phases
 
 For every new phase, add questions covering:

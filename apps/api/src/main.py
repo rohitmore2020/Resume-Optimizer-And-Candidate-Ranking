@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
 
 from src.core.config import get_settings
@@ -18,6 +19,13 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="RankForge API", version="0.1.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.frontend_origin],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 
 async def check_redis_connection() -> bool:
@@ -41,3 +49,8 @@ async def health() -> dict[str, str]:
     if not database_connected or not redis_connected:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=payload)
     return payload
+
+
+from src.auth.router import router as auth_router  # noqa: E402
+
+app.include_router(auth_router)

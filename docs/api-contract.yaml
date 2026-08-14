@@ -14,20 +14,44 @@ paths:
     post:
       summary: Register a new candidate or recruiter user
       security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
       responses:
-        '201': { description: User registered }
+        '201': { description: User registered, content: { application/json: { schema: { $ref: '#/components/schemas/TokenResponse' } } } }
   /auth/login:
     post:
       summary: Authenticate and receive a JWT
       security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
       responses:
         '200': { description: Authentication successful }
   /auth/refresh:
     post:
       summary: Refresh an access token
       security: []
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
       responses:
         '200': { description: Token refreshed }
+  /auth/me:
+    get:
+      summary: Get the authenticated user
+      responses:
+        '200': { description: Current user, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+  /auth/logout:
+    post:
+      summary: Revoke the current refresh token and clear its cookie
+      responses:
+        '204': { description: Logged out }
   /resumes:
     post:
       summary: Upload a resume
@@ -147,3 +171,40 @@ components:
       description: Job identifier.
       schema:
         type: string
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password, role]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password, minLength: 12 }
+        role: { type: string, enum: [candidate, recruiter] }
+        org_name: { type: string, description: Required for recruiters. }
+        full_name: { type: string }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+    RefreshRequest:
+      type: object
+      properties:
+        refresh_token: { type: string, description: Optional when the httpOnly cookie is sent. }
+    User:
+      type: object
+      required: [id, email, role, is_active, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        role: { type: string, enum: [candidate, recruiter, admin] }
+        org_id: { type: [string, 'null'], format: uuid }
+        is_active: { type: boolean }
+        created_at: { type: string, format: date-time }
+    TokenResponse:
+      type: object
+      required: [access_token, token_type, user]
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, example: bearer }
+        user: { $ref: '#/components/schemas/User' }

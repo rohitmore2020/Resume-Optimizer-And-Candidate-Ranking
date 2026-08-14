@@ -29,6 +29,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://rankforge:change-me-for-production@postgres:5432/rankforge}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      JWT_SECRET: ${JWT_SECRET:-development-only-secret-change-before-deploying}
     ports:
       - "${API_PORT:-8000}:8000" # Local development only.
     depends_on:
@@ -41,6 +42,8 @@ services:
     build:
       context: ./apps/api
     command: ["celery", "-A", "workers.celery_app:celery_app", "worker", "--loglevel=info"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-development-only-secret-change-before-deploying}
     depends_on:
       redis:
         condition: service_healthy
