@@ -14,6 +14,7 @@ The project is in Phase 2: monorepo and infrastructure setup. It includes a Fast
 - [OpenAPI contract](docs/api-contract.yaml)
 - [Architecture decision records](docs/adr/)
 - [Phase tracker](docs/phase-tracker.md)
+- [Interview guide](docs/interview-guide.md)
 
 ## Principles
 
