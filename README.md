@@ -649,16 +649,6 @@ Shri Guru Govind Singhji Institute of Engineering and Technology, Nanded
 - GitHub: [rohitmore2020](https://github.com/rohitmore2020)
 - LinkedIn: [rohitmore2020](https://linkedin.com/in/rohitmore2020)
 
----
-
-## License
-
-Add the project's actual license here before publishing the repository.
-
-If the repository is not intended to be open source, remove this section or state the applicable usage restrictions.
-
----
-
 ## Disclaimer
 
 This project is intended as an engineering implementation of AI-assisted resume analysis and candidate ranking.
