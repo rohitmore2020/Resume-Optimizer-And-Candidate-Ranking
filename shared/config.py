@@ -23,9 +23,9 @@ class Settings(BaseSettings):
         "http://localhost:8000",
     ]
     
-    # Database Configuration (PostgreSQL / SQLite fallback for local testing)
+    # Database Configuration (SQLite default for local dev/testing, PostgreSQL in Docker)
     DATABASE_URL: str = Field(
-        default="postgresql://postgres:postgres@localhost:5432/resume_optimizer",
+        default="sqlite:///./resume_optimizer.db",
         description="SQLAlchemy Database URL"
     )
     DB_POOL_SIZE: int = Field(default=10, description="Database connection pool size")
