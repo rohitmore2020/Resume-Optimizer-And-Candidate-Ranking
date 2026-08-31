@@ -1,61 +1,102 @@
+version: '3.8'
+
 services:
+  # ----------------------------------------------------------------------------
+  # PostgreSQL 16 Relational Persistence Layer
+  # ----------------------------------------------------------------------------
   postgres:
-    build:
-      context: ./apps/api/docker
-      dockerfile: postgres.Dockerfile
+    image: postgres:16-alpine
+    container_name: resume_optimizer_postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-rankforge}
-      POSTGRES_USER: ${POSTGRES_USER:-rankforge}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-for-production}
+      POSTGRES_DB: ${POSTGRES_DB:-resume_optimizer}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-resume_optimizer}"]
+      interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 5
+    networks:
+      - app-network
 
+  # ----------------------------------------------------------------------------
+  # Redis 7 In-Memory Cache & Session Store
+  # ----------------------------------------------------------------------------
   redis:
-    image: redis:7.4-alpine
+    image: redis:7-alpine
+    container_name: resume_optimizer_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
+      interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 5
+    networks:
+      - app-network
 
+  # ----------------------------------------------------------------------------
+  # FastAPI Core REST API Gateway & Microservices
+  # ----------------------------------------------------------------------------
   api:
     build:
-      context: ./apps/api
-    environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://rankforge:change-me-for-production@postgres:5432/rankforge}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      JWT_SECRET: ${JWT_SECRET:-development-only-secret-change-before-deploying}
-    ports:
-      - "${API_PORT:-8000}:8000" # Local development only.
+      context: .
+      dockerfile: docker/Dockerfile.api
+    container_name: resume_optimizer_api
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
-
-  worker:
-    build:
-      context: ./apps/api
-    command: ["celery", "-A", "workers.celery_app:celery_app", "worker", "--loglevel=info"]
-    environment:
-      JWT_SECRET: ${JWT_SECRET:-development-only-secret-change-before-deploying}
-    depends_on:
-      redis:
-        condition: service_healthy
-
-  web:
-    build:
-      context: ./apps/web
     ports:
-      - "${WEB_PORT:-3000}:3000" # Local development only.
+      - "${API_PORT:-8000}:8000"
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-resume_optimizer}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-this-in-production-super-secret-key-32chars-min!}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    volumes:
+      - ./shared:/app/shared
+      - ./services:/app/services
+    networks:
+      - app-network
+
+  # ----------------------------------------------------------------------------
+  # Next.js 14+ Recruiter SaaS Web Application
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    container_name: resume_optimizer_frontend
+    restart: unless-stopped
     depends_on:
-      api:
-        condition: service_started
+      - api
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
 
 volumes:
   postgres_data:
+    driver: local
+  redis_data:
+    driver: local
